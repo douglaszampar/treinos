@@ -1,0 +1,861 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Treinos</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2a37;
+      --muted: #5b6673;
+      --primary: #0f766e;
+      --primary-dark: #0b5c56;
+      --accent: #f59e0b;
+      --border: #dbe3ec;
+      --danger: #b91c1c;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #eef4fb 0%, #f8fafc 100%);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary {
+      background: #e8eef5;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .last-trainings {
+      display: grid;
+      gap: 8px;
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f9fcff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #e6fffb;
+      color: #115e59;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-weight: 600;
+    }
+
+    .timer-box {
+      text-align: center;
+      padding: 8px;
+    }
+
+    .timer {
+      font-size: clamp(2rem, 8vw, 3rem);
+      letter-spacing: 1px;
+      margin: 4px 0 2px;
+      font-weight: 700;
+    }
+
+    .chosen {
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .calendar-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .calendar-range {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .day-head {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 4px 0;
+      font-weight: 600;
+    }
+
+    .day-cell {
+      min-height: 68px;
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .day-number {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .event {
+      font-size: 0.74rem;
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 3px 5px;
+      line-height: 1.2;
+    }
+
+    .today {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .stats {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fbff;
+    }
+
+    .stat .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat .value {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .footer-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 12px; }
+      .card { padding: 12px; }
+      .day-cell { min-height: 58px; }
+      .event { font-size: 0.68rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1 class="title">Meu Registro de Treinos</h1>
+      <button id="homeBtn" class="btn-outline" style="display:none;">Início</button>
+    </header>
+
+    <section id="homeScreen" class="screen active">
+      <div class="card">
+        <h2>Últimos 3 treinos</h2>
+        <div id="lastTrainings" class="last-trainings"></div>
+      </div>
+      <div class="card">
+        <h2>Escolha</h2>
+        <div class="btn-row">
+          <button id="goTrainings" class="btn-primary">Treinos</button>
+          <button id="goRecords" class="btn-secondary">Registros</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="trainScreen" class="screen">
+      <div class="card" id="chooseTrainingCard">
+        <h2>Escolha o treino</h2>
+        <div class="btn-row" id="trainingOptions"></div>
+      </div>
+
+      <div class="card" id="activeTrainingCard" style="display:none;">
+        <h2>Treino em andamento</h2>
+        <div class="timer-box">
+          <div class="chosen" id="chosenTrainingLabel"></div>
+          <div class="timer" id="timer">00:00:00</div>
+          <div class="muted" id="startTimeLabel"></div>
+        </div>
+        <div class="btn-row">
+          <button id="finishTraining" class="btn-danger">Finalizar treino</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="recordScreen" class="screen">
+      <div class="card">
+        <h2>Registros</h2>
+        <p class="muted">Visualização das 5 semanas e troca de período.</p>
+        <div class="calendar-controls">
+          <button id="prevPeriod" class="btn-outline">Semanas anteriores</button>
+          <div id="calendarRange" class="calendar-range"></div>
+          <button id="nextPeriod" class="btn-outline">Semanas seguintes</button>
+        </div>
+        <div id="calendar" class="calendar-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3>Médias do período exibido</h3>
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Média de treinos por semana</div>
+            <div id="avgTrainingsPerWeek" class="value">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Média de tempo dos treinos</div>
+            <div id="avgWorkoutDuration" class="value">00:00:00</div>
+          </div>
+          <div class="stat">
+            <div class="label">Média do tempo total por semana</div>
+            <div id="avgTotalTimePerWeek" class="value">00:00:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Médias totais</h3>
+        <p class="muted">Considera todos os treinos salvos no registro.</p>
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Média de treinos por semana</div>
+            <div id="totalAvgTrainingsPerWeek" class="value">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Média de tempo dos treinos</div>
+            <div id="totalAvgWorkoutDuration" class="value">00:00:00</div>
+          </div>
+          <div class="stat">
+            <div class="label">Média do tempo total por semana</div>
+            <div id="totalAvgTotalTimePerWeek" class="value">00:00:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Backup local</h3>
+        <p class="muted">Baixe um arquivo com seus dados ou envie um arquivo para restaurar.</p>
+        <div class="btn-row">
+          <button id="downloadDataBtn" class="btn-outline">Baixar dados</button>
+          <button id="uploadDataBtn" class="btn-outline">Subir arquivo</button>
+        </div>
+        <input id="uploadDataInput" type="file" accept="application/json,.json" style="display:none;" />
+      </div>
+    </section>
+
+    <p class="footer-note" id="storageStatus">Inicializando armazenamento...</p>
+  </main>
+
+  <script type="module">
+    const STORAGE_KEY = "gym_training_records_v1";
+    const TRAINING_OPTIONS = ["Treino A", "Treino B", "Treino C", "Aeróbico", "Outro"];
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      appId: "",
+    };
+
+    const state = {
+      records: [],
+      currentScreen: "home",
+      activeTraining: null,
+      timerInterval: null,
+      periodOffsetWeeks: 0,
+      storageMode: "local",
+      firebase: null,
+      userUid: null,
+    };
+
+    const screens = {
+      home: document.getElementById("homeScreen"),
+      train: document.getElementById("trainScreen"),
+      record: document.getElementById("recordScreen"),
+    };
+
+    const homeBtn = document.getElementById("homeBtn");
+    const storageStatus = document.getElementById("storageStatus");
+
+    function hasFirebaseConfig() {
+      return Object.values(FIREBASE_CONFIG).every((v) => typeof v === "string" && v.trim().length > 0);
+    }
+
+    function loadLocalRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveLocalRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function setStorageStatus(message) {
+      storageStatus.textContent = message;
+    }
+
+    async function initializeStorage() {
+      state.records = loadLocalRecords();
+      setStorageStatus("Modo local ativo.");
+
+      if (!hasFirebaseConfig()) {
+        setStorageStatus("Modo local ativo.");
+        return;
+      }
+
+      if (window.location.protocol === "file:") {
+        setStorageStatus("Modo offline no arquivo local. Publique no GitHub Pages para ativar dados online.");
+        return;
+      }
+
+      try {
+        const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, collection, addDoc, getDocs, query, orderBy }] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"),
+        ]);
+
+        const app = initializeApp(FIREBASE_CONFIG);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const credential = await signInAnonymously(auth);
+
+        state.firebase = { db, collection, addDoc, getDocs, query, orderBy };
+        state.userUid = credential.user.uid;
+        state.storageMode = "online";
+
+        const remote = await loadRemoteRecords();
+        if (!remote.length && state.records.length) {
+          for (const record of state.records) {
+            await addRemoteRecord(record);
+          }
+          state.records = await loadRemoteRecords();
+        } else {
+          state.records = remote;
+        }
+
+        saveLocalRecords(state.records);
+        setStorageStatus("Dados online ativos (Firebase).");
+      } catch (error) {
+        state.storageMode = "local";
+        setStorageStatus("Falha no online. Dados locais ativos.");
+      }
+    }
+
+    async function loadRemoteRecords() {
+      if (!state.firebase || !state.userUid) return [];
+      const { db, collection, getDocs, query, orderBy } = state.firebase;
+      const workoutsRef = collection(db, "users", state.userUid, "workouts");
+      const q = query(workoutsRef, orderBy("startISO", "asc"));
+      const snapshot = await getDocs(q);
+      return snapshot.docs.map((doc) => doc.data());
+    }
+
+    async function addRemoteRecord(record) {
+      if (!state.firebase || !state.userUid) return;
+      const { db, collection, addDoc } = state.firebase;
+      const workoutsRef = collection(db, "users", state.userUid, "workouts");
+      await addDoc(workoutsRef, record);
+    }
+
+    function showScreen(name) {
+      state.currentScreen = name;
+      Object.entries(screens).forEach(([key, element]) => {
+        element.classList.toggle("active", key === name);
+      });
+      homeBtn.style.display = name === "home" ? "none" : "inline-block";
+
+      if (name === "home") renderHome();
+      if (name === "record") renderRecords();
+    }
+
+    function formatDate(date) {
+      return new Intl.DateTimeFormat("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }).format(date);
+    }
+
+    function formatWeekday(date) {
+      return new Intl.DateTimeFormat("pt-BR", { weekday: "long" }).format(date);
+    }
+
+    function formatTime(date) {
+      return new Intl.DateTimeFormat("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(date);
+    }
+
+    function formatDuration(seconds) {
+      const s = Math.max(0, Math.floor(seconds));
+      const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function renderHome() {
+      const container = document.getElementById("lastTrainings");
+      container.innerHTML = "";
+
+      const lastThree = [...state.records]
+        .sort((a, b) => new Date(b.startISO) - new Date(a.startISO))
+        .slice(0, 3);
+
+      if (!lastThree.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "Nenhum treino registrado ainda.";
+        container.appendChild(empty);
+        return;
+      }
+
+      lastThree.forEach((record) => {
+        const start = new Date(record.startISO);
+        const item = document.createElement("div");
+        item.className = "item";
+        item.innerHTML = `
+          <div>
+            <div><strong>${record.trainingType}</strong></div>
+            <div class="muted">${formatDate(start)} (${record.weekday}) - início ${record.startTime}</div>
+            <div class="muted">Duração: ${formatDuration(record.durationSec)}</div>
+          </div>
+          <span class="badge">${record.trainingType}</span>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function buildTrainingOptions() {
+      const container = document.getElementById("trainingOptions");
+      container.innerHTML = "";
+      TRAINING_OPTIONS.forEach((option) => {
+        const button = document.createElement("button");
+        button.className = "btn-primary";
+        button.textContent = option;
+        button.addEventListener("click", () => startTraining(option));
+        container.appendChild(button);
+      });
+    }
+
+    function startTraining(trainingType) {
+      if (state.activeTraining) return;
+
+      const startDate = new Date();
+      state.activeTraining = {
+        trainingType,
+        startMs: startDate.getTime(),
+        startISO: startDate.toISOString(),
+      };
+
+      document.getElementById("chosenTrainingLabel").textContent = trainingType;
+      document.getElementById("startTimeLabel").textContent = `Início: ${formatDate(startDate)} ${formatTime(startDate)}`;
+      document.getElementById("activeTrainingCard").style.display = "block";
+      document.getElementById("chooseTrainingCard").style.opacity = "0.55";
+
+      tickTimer();
+      state.timerInterval = setInterval(tickTimer, 1000);
+    }
+
+    function tickTimer() {
+      if (!state.activeTraining) return;
+      const elapsedSec = (Date.now() - state.activeTraining.startMs) / 1000;
+      document.getElementById("timer").textContent = formatDuration(elapsedSec);
+    }
+
+    async function finishTraining() {
+      if (!state.activeTraining) return;
+      const confirmed = window.confirm("Tem certeza que deseja finalizar o treino?");
+      if (!confirmed) return;
+
+      const finishedTraining = state.activeTraining;
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.activeTraining = null;
+
+      const endMs = Date.now();
+      const durationSec = Math.max(1, Math.round((endMs - finishedTraining.startMs) / 1000));
+      const startDate = new Date(finishedTraining.startISO);
+
+      const record = {
+        trainingType: finishedTraining.trainingType,
+        startISO: finishedTraining.startISO,
+        date: formatDate(startDate),
+        weekday: formatWeekday(startDate),
+        startTime: formatTime(startDate),
+        durationSec,
+      };
+
+      await saveRecord(record);
+
+      document.getElementById("activeTrainingCard").style.display = "none";
+      document.getElementById("chooseTrainingCard").style.opacity = "1";
+      document.getElementById("timer").textContent = "00:00:00";
+      document.getElementById("chosenTrainingLabel").textContent = "";
+      document.getElementById("startTimeLabel").textContent = "";
+
+      showScreen("home");
+    }
+
+    async function saveRecord(record) {
+      if (state.storageMode === "online") {
+        try {
+          await addRemoteRecord(record);
+        } catch (error) {
+          setStorageStatus("Erro temporário no online. Registro salvo localmente.");
+          state.storageMode = "local";
+        }
+      }
+
+      state.records.push(record);
+      saveLocalRecords(state.records);
+    }
+
+    function validateRecord(record) {
+      if (!record || typeof record !== "object") return false;
+      if (typeof record.trainingType !== "string" || !record.trainingType.trim()) return false;
+      if (typeof record.startISO !== "string" || Number.isNaN(new Date(record.startISO).getTime())) return false;
+      if (!Number.isFinite(record.durationSec) || record.durationSec < 0) return false;
+      return true;
+    }
+
+    function normalizeRecord(record) {
+      const startDate = new Date(record.startISO);
+      return {
+        trainingType: record.trainingType,
+        startISO: startDate.toISOString(),
+        date: typeof record.date === "string" && record.date ? record.date : formatDate(startDate),
+        weekday: typeof record.weekday === "string" && record.weekday ? record.weekday : formatWeekday(startDate),
+        startTime: typeof record.startTime === "string" && record.startTime ? record.startTime : formatTime(startDate),
+        durationSec: Math.max(0, Math.round(Number(record.durationSec))),
+      };
+    }
+
+    function exportLocalData() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        records: [...state.records].sort((a, b) => new Date(a.startISO) - new Date(b.startISO)),
+      };
+      const text = JSON.stringify(payload, null, 2);
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `treinos-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importLocalDataFromFile(file) {
+      if (!file) return;
+      if (state.activeTraining) {
+        window.alert("Finalize o treino atual antes de importar dados.");
+        return;
+      }
+      const rawText = await file.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (error) {
+        window.alert("Arquivo inválido: JSON mal formatado.");
+        return;
+      }
+
+      const records = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.records) ? parsed.records : null;
+      if (!records) {
+        window.alert("Arquivo inválido: estrutura de dados não reconhecida.");
+        return;
+      }
+
+      const cleaned = records.filter(validateRecord).map(normalizeRecord);
+      if (!cleaned.length && records.length) {
+        window.alert("Nenhum registro válido encontrado no arquivo.");
+        return;
+      }
+
+      const confirmed = window.confirm("Substituir seus dados atuais pelos dados do arquivo?");
+      if (!confirmed) return;
+
+      state.records = cleaned.sort((a, b) => new Date(a.startISO) - new Date(b.startISO));
+      saveLocalRecords(state.records);
+      renderHome();
+      if (state.currentScreen === "record") {
+        renderRecords();
+      }
+      setStorageStatus("Dados locais restaurados por arquivo.");
+      window.alert("Dados carregados com sucesso.");
+    }
+
+    function getStartOfWeek(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day; // semana iniciando na segunda
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function isSameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function renderRecords() {
+      const now = new Date();
+      const weekStart = getStartOfWeek(now);
+      const periodStart = addDays(weekStart, state.periodOffsetWeeks * 7 - 28);
+      const periodEnd = addDays(periodStart, 34);
+
+      const rangeText = `${formatDate(periodStart)} até ${formatDate(periodEnd)}`;
+      document.getElementById("calendarRange").textContent = rangeText;
+
+      const calendar = document.getElementById("calendar");
+      calendar.innerHTML = "";
+
+      const weekdays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+      weekdays.forEach((w) => {
+        const head = document.createElement("div");
+        head.className = "day-head";
+        head.textContent = w;
+        calendar.appendChild(head);
+      });
+
+      const periodEndExclusive = addDays(periodEnd, 1);
+      const recordsInPeriod = state.records.filter((r) => {
+        const dt = new Date(r.startISO);
+        return dt >= periodStart && dt < periodEndExclusive;
+      });
+
+      for (let i = 0; i < 35; i++) {
+        const dayDate = addDays(periodStart, i);
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+
+        if (isSameDay(dayDate, now)) {
+          cell.classList.add("today");
+        }
+
+        const dayNum = document.createElement("div");
+        dayNum.className = "day-number";
+        dayNum.textContent = String(dayDate.getDate()).padStart(2, "0");
+        cell.appendChild(dayNum);
+
+        const dayRecords = recordsInPeriod.filter((r) => isSameDay(new Date(r.startISO), dayDate));
+
+        dayRecords.forEach((r) => {
+          const event = document.createElement("div");
+          event.className = "event";
+          event.textContent = `${r.trainingType} (${formatDuration(r.durationSec)})`;
+          cell.appendChild(event);
+        });
+
+        calendar.appendChild(cell);
+      }
+
+      renderStats(recordsInPeriod);
+      renderTotalStats();
+    }
+
+    function renderStats(recordsInPeriod) {
+      const weeks = 5;
+      const totalWorkouts = recordsInPeriod.length;
+      const totalDuration = recordsInPeriod.reduce((acc, r) => acc + (r.durationSec || 0), 0);
+
+      const avgWorkoutsPerWeek = totalWorkouts / weeks;
+      const avgWorkoutDuration = totalWorkouts ? totalDuration / totalWorkouts : 0;
+      const avgTotalPerWeek = totalDuration / weeks;
+
+      document.getElementById("avgTrainingsPerWeek").textContent = avgWorkoutsPerWeek.toFixed(2).replace(".", ",");
+      document.getElementById("avgWorkoutDuration").textContent = formatDuration(avgWorkoutDuration);
+      document.getElementById("avgTotalTimePerWeek").textContent = formatDuration(avgTotalPerWeek);
+    }
+
+    function renderTotalStats() {
+      const totalWorkouts = state.records.length;
+      const totalDuration = state.records.reduce((acc, r) => acc + (r.durationSec || 0), 0);
+
+      let weeks = 1;
+      if (totalWorkouts > 0) {
+        const sorted = [...state.records].sort((a, b) => new Date(a.startISO) - new Date(b.startISO));
+        const firstWeekStart = getStartOfWeek(new Date(sorted[0].startISO));
+        const lastWeekStart = getStartOfWeek(new Date(sorted[sorted.length - 1].startISO));
+        const weekMs = 7 * 24 * 60 * 60 * 1000;
+        weeks = Math.max(1, Math.floor((lastWeekStart - firstWeekStart) / weekMs) + 1);
+      }
+
+      const avgWorkoutsPerWeek = totalWorkouts / weeks;
+      const avgWorkoutDuration = totalWorkouts ? totalDuration / totalWorkouts : 0;
+      const avgTotalPerWeek = totalDuration / weeks;
+
+      document.getElementById("totalAvgTrainingsPerWeek").textContent = avgWorkoutsPerWeek.toFixed(2).replace(".", ",");
+      document.getElementById("totalAvgWorkoutDuration").textContent = formatDuration(avgWorkoutDuration);
+      document.getElementById("totalAvgTotalTimePerWeek").textContent = formatDuration(avgTotalPerWeek);
+    }
+
+    function bindEvents() {
+      document.getElementById("goTrainings").addEventListener("click", () => showScreen("train"));
+      document.getElementById("goRecords").addEventListener("click", () => showScreen("record"));
+      document.getElementById("finishTraining").addEventListener("click", finishTraining);
+      document.getElementById("downloadDataBtn").addEventListener("click", exportLocalData);
+      document.getElementById("uploadDataBtn").addEventListener("click", () => {
+        document.getElementById("uploadDataInput").click();
+      });
+      document.getElementById("uploadDataInput").addEventListener("change", async (event) => {
+        const input = event.target;
+        const file = input.files && input.files[0] ? input.files[0] : null;
+        await importLocalDataFromFile(file);
+        input.value = "";
+      });
+      document.getElementById("prevPeriod").addEventListener("click", () => {
+        state.periodOffsetWeeks -= 5;
+        renderRecords();
+      });
+      document.getElementById("nextPeriod").addEventListener("click", () => {
+        state.periodOffsetWeeks += 5;
+        renderRecords();
+      });
+      homeBtn.addEventListener("click", () => showScreen("home"));
+    }
+
+    async function init() {
+      buildTrainingOptions();
+      bindEvents();
+      await initializeStorage();
+      renderHome();
+    }
+
+    init();
+  </script>
+</body>
+</html>
