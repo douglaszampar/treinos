@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -771,12 +771,15 @@
         dayNum.textContent = String(dayDate.getDate()).padStart(2, "0");
         cell.appendChild(dayNum);
 
-        const dayRecords = recordsInPeriod.filter((r) => isSameDay(new Date(r.startISO), dayDate));
+        const dayRecords = recordsInPeriod
+          .filter((r) => isSameDay(new Date(r.startISO), dayDate))
+          .sort((a, b) => new Date(a.startISO) - new Date(b.startISO));
 
         dayRecords.forEach((r) => {
           const event = document.createElement("div");
           event.className = "event";
-          event.textContent = `${r.trainingType} (${formatDuration(r.durationSec)})`;
+          const start = r.startTime || formatTime(new Date(r.startISO));
+          event.textContent = `${start} - ${r.trainingType} (${formatDuration(r.durationSec)})`;
           cell.appendChild(event);
         });
 
@@ -788,13 +791,15 @@
     }
 
     function renderStats(recordsInPeriod) {
-      const weeks = 5;
       const totalWorkouts = recordsInPeriod.length;
       const totalDuration = recordsInPeriod.reduce((acc, r) => acc + (r.durationSec || 0), 0);
+      const weeksWithTraining = new Set(
+        recordsInPeriod.map((r) => getStartOfWeek(new Date(r.startISO)).toISOString())
+      ).size;
 
-      const avgWorkoutsPerWeek = totalWorkouts / weeks;
+      const avgWorkoutsPerWeek = weeksWithTraining ? totalWorkouts / weeksWithTraining : 0;
       const avgWorkoutDuration = totalWorkouts ? totalDuration / totalWorkouts : 0;
-      const avgTotalPerWeek = totalDuration / weeks;
+      const avgTotalPerWeek = weeksWithTraining ? totalDuration / weeksWithTraining : 0;
 
       document.getElementById("avgTrainingsPerWeek").textContent = avgWorkoutsPerWeek.toFixed(2).replace(".", ",");
       document.getElementById("avgWorkoutDuration").textContent = formatDuration(avgWorkoutDuration);
